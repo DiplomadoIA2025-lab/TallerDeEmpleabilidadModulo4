@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 4: Sastrería con IA - El CV Camaleón</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .slide {
+            transition: opacity 0.5s ease-in-out;
+            width: 100%;
+        }
+        .slide-content {
+            animation: fadeIn 0.8s ease-in-out;
+            position: relative;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-btn {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(129, 140, 248, 0.4);
+        }
+        .input-field {
+             background-color: #334155;
+             border: 1px solid #475569;
+             border-radius: 8px;
+             padding: 0.75rem;
+             color: white;
+             transition: all 0.2s ease-in-out;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px #38bdf844;
+        }
+        .prompt-box {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-left: 4px solid #f59e0b;
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 1rem;
+            position: relative;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #475569;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #64748B;
+        }
+        .help-btn {
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            background-color: #fbbf24;
+            color: #422006;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(251, 191, 36, 0.3);
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        .help-btn:hover {
+            transform: scale(1.1);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            transform: scale(0.95);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl">
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-700 rounded-full h-2.5 mb-4">
+            <div id="progressBar" class="bg-sky-500 h-2.5 rounded-full" style="width: 0%; transition: width 0.5s ease-in-out;"></div>
+        </div>
+
+        <!-- Slides Container -->
+        <div id="slidesContainer" class="bg-slate-800 rounded-lg shadow-2xl p-6 md:p-10 relative min-h-[600px] flex items-center">
+            
+            <!-- Slide 1: Welcome -->
+            <div class="slide">
+                <div class="slide-content text-center">
+                    <button class="help-btn" data-slide="0">?</button>
+                    <span class="text-sky-400 font-semibold">Guía de Empleabilidad en IA</span>
+                    <h1 class="text-4xl md:text-5xl font-bold mt-2 mb-4">Módulo 4: Sastrería con IA</h1>
+                    <p class="text-slate-400 max-w-2xl mx-auto mb-8">Enviar la misma hoja de vida a todas partes es como usar la misma llave para todas las puertas: no funciona. En este módulo, aprenderás a ser un "camaleón" profesional, adaptando tu CV a cada oferta de trabajo con la ayuda de la IA para que siempre seas el candidato ideal.</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Find Job -->
+            <div class="slide hidden">
+                <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="1">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">Paso 1: Encuentra tu Objetivo</h3>
+                    <p class="text-slate-400 mb-4">Busca en LinkedIn, Computrabajo, Elempleo, etc., una oferta de trabajo real en Bogotá que te interese. Cópiala y pégala completa aquí abajo.</p>
+                    <textarea id="job_desc_input" rows="15" class="input-field w-full" placeholder="Pega aquí la descripción completa de la oferta de trabajo..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Slide 3: Paste Master Doc -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="2">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">Paso 2: Prepara tus Materiales</h3>
+                    <p class="text-slate-400 mb-4">Ahora, trae tu "materia prima". Pega aquí el contenido completo de tu "Documento Maestro" que creaste en el Módulo 1.</p>
+                    <textarea id="master_doc_input" rows="15" class="input-field w-full" placeholder="Pega aquí el contenido de tu Documento Maestro..."></textarea>
+                </div>
+            </div>
+
+             <!-- Slide 4: Master Prompt -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="3">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-2">Paso 3: El Prompt Maestro de Adaptación</h3>
+                    <p class="text-slate-400 mb-4">Este es el corazón del módulo. Usaremos este prompt para darle a Gemini las instrucciones exactas y convertirlo en tu coach de carrera personal.</p>
+                     <div class="prompt-box text-sm">
+                        <button class="copy-btn" onclick="copyDynamicPrompt()">Copiar</button>
+                        <p class="font-bold">Actúa como un reclutador técnico experto (Tech Recruiter) especializado en la contratación de perfiles de Inteligencia Artificial para empresas en Colombia.</p>
+                        <p class="mt-2">Mi hoja de vida base (mi "Documento Maestro") es la siguiente:</p>
+                        <div class="font-mono bg-slate-900 p-2 rounded my-2 text-sky-300 max-h-24 overflow-y-auto" id="prompt_cv_content">"[Contenido de tu CV se insertará aquí]"</div>
+                        <p>Estoy aplicando a la siguiente oferta de trabajo en Bogotá:</p>
+                        <div class="font-mono bg-slate-900 p-2 rounded my-2 text-sky-300 max-h-24 overflow-y-auto" id="prompt_job_content">"[Descripción de la vacante se insertará aquí]"</div>
+                        <p class="mt-2">Tu tarea es ayudarme a adaptar mi hoja de vida para maximizar mis posibilidades, sin inventar información. Por favor, genera lo siguiente:</p>
+                        <ol class="list-decimal list-inside my-2 space-y-1">
+                            <li><strong>Nuevo Perfil Profesional Optimizado:</strong> Reescribe mi perfil (máx. 5 líneas) para que haga eco del lenguaje y los requisitos de la vacante.</li>
+                            <li><strong>Reescritura de Logros Clave:</strong> Elige los 3 logros más relevantes de mi experiencia y proyectos, y reescríbelos para que se alineen con lo que la empresa busca.</li>
+                            <li><strong>Lista de Palabras Clave Faltantes:</strong> Identifica 5 palabras clave de la vacante que yo sí cumplo pero que no están explícitas, y sugiere dónde incluirlas.</li>
+                        </ol>
+                        <p class="mt-2 text-yellow-300 font-bold">Importante: Basa todas tus sugerencias 100% en la información que te proporcioné. La ética y la veracidad son innegociables.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Analyze and Apply -->
+            <div class="slide hidden">
+                 <div class="slide-content w-full">
+                    <button class="help-btn" data-slide="4">?</button>
+                    <h3 class="text-2xl font-bold text-sky-400 mb-4 text-center">Paso 4: Analiza y Aplica</h3>
+                    <p class="text-slate-400 mb-6">La IA te dará sugerencias increíbles. ¡Pero no las copies y pegues a ciegas! Tu trabajo es leerlas, ajustarlas a tu propia voz y usarlas para actualizar tus dos CVs (el ATS y el Visual) para esta aplicación específica.</p>
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <h4 class="font-semibold mb-2">Antes</h4>
+                            <div class="p-3 bg-slate-700/50 rounded-lg text-sm text-left">
+                                <p><strong>Perfil Profesional (Genérico)</strong></p>
+                                <p class="text-slate-400">Profesional de Marketing especializado en IA...</p>
+                                <p class="mt-3"><strong>Logro (Genérico)</strong></p>
+                                <p class="text-slate-400">- Optimizó rutas de entrega...</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-2">Después (Adaptado)</h4>
+                            <div class="p-3 bg-sky-900/50 rounded-lg text-sm text-left border border-sky-700">
+                                <p><strong>Perfil Profesional (Para un E-commerce)</strong></p>
+                                <p class="text-sky-300">Analista de Datos con experiencia en Marketing y especialización en IA, enfocado en optimizar la experiencia del cliente...</p>
+                                <p class="mt-3"><strong>Logro (Para un E-commerce)</strong></p>
+                                <p class="text-sky-300">- Redujo costos de combustible en un 15% mediante análisis de datos logísticos, mejorando la eficiencia de la última milla.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Slide -->
+            <div class="slide hidden">
+                <div class="slide-content text-center w-full">
+                    <button class="help-btn" data-slide="5">?</button>
+                    <h1 class="text-4xl font-bold mb-4 text-green-400">¡Misión Cumplida!</h1>
+                    <p class="text-slate-300 text-lg max-w-2xl mx-auto mb-6">Ahora tienes el superpoder de personalizar tu hoja de vida para cualquier oportunidad. Este proceso, repetido para cada aplicación importante, multiplicará tus chances de conseguir entrevistas.</p>
+                    <p class="text-slate-400 font-semibold">Recuerda la regla de oro: <strong>Calidad sobre cantidad.</strong> Es mejor enviar 5 aplicaciones personalizadas que 100 genéricas.</p>
+                    <p class="mt-8 text-yellow-400">¡En el siguiente módulo, llevaremos esta misma energía a tu perfil de LinkedIn!</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between mt-6">
+            <button id="prevBtn" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-2 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Anterior</button>
+            <button id="nextBtn" class="nav-btn text-white font-bold py-2 px-6 rounded-lg transition-colors">Siguiente</button>
+        </div>
+    </div>
+    
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal-overlay">
+        <div class="modal-content">
+            <h4 id="modalTitle" class="text-2xl font-bold text-yellow-400 mb-4"></h4>
+            <p id="modalText" class="text-slate-300"></p>
+            <button id="closeModalBtn" class="w-full mt-6 bg-yellow-500 hover:bg-yellow-400 text-yellow-950 font-bold py-2 px-4 rounded-lg">¡Entendido!</button>
+        </div>
+    </div>
+
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const helpBtns = document.querySelectorAll('.help-btn');
+        const helpModal = document.getElementById('helpModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        const helpContent = [
+            { title: "¡El Arte de Ser un Camaleón!", text: "Parce, bienvenido a la salsa secreta. La mayoría de la gente manda la misma hoja de vida a todo lado y por eso no los llaman. Aquí va a aprender a 'cambiar de color' para cada empresa, para que cuando lean su perfil digan: '¡Este man es el que necesitamos!'" },
+            { title: "¿A Dónde le Apunta?", text: "No podemos disparar al aire. Necesitamos un objetivo claro. Busque una oferta de trabajo que de verdad le guste, una que usted diga 'uy, qué chimba trabajar ahí'. Esa va a ser nuestra guía para personalizar su hoja de vida. ¡Tráigala sin miedo!" },
+            { title: "La Materia Prima", text: "Ahora necesitamos su información. El 'Documento Maestro' que ya tiene listo del Módulo 1 es perfecto. Péguelo acá para que la IA tenga toda su historia y pueda trabajar con ella. ¡Recuerde, solo trabajamos con su experiencia real!" },
+            { title: "¡El Prompt Mágico!", text: "Este es el truco de magia. Este texto le da a Gemini el 'sombrero' de reclutador experto en Colombia. Entenderá su perfil, leerá lo que busca la empresa y le dará los mejores consejos para conectar los dos mundos. ¡Es su entrenador personal de entrevistas!" },
+            { title: "¡Póngale su Sello!", text: "La IA es una herramienta brutal, pero no tiene su 'sabor'. Le va a dar unas ideas geniales, pero usted tiene que leerlas, ajustarlas para que suenen a usted y asegurarse de que todo sea 100% verdad. La IA le da el mapa, pero usted conduce el carro." },
+            { title: "¡Ya tiene el Poder!", text: "¡Felicitaciones! Acaba de aprender la técnica más poderosa para buscar trabajo. De ahora en adelante, cada aplicación que envíe será un misil teledirigido, no un disparo al aire. ¡Esto le va a conseguir muchas más entrevistas, garantizado!" }
+        ];
+
+        let cvData = '';
+        let jobData = '';
+
+        function showSlide(index) {
+            slides.forEach((slide) => slide.classList.add('hidden'));
+            if(slides[index]) {
+                slides[index].classList.remove('hidden');
+            }
+        }
+
+        function updateUI() {
+            const progressPercentage = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            prevBtn.disabled = currentSlide === 0;
+
+            if (currentSlide === 3) { // Prompt slide
+                jobData = document.getElementById('job_desc_input').value;
+                cvData = document.getElementById('master_doc_input').value;
+                document.getElementById('prompt_job_content').innerText = jobData || "[Pega la descripción de la vacante en el paso anterior]";
+                document.getElementById('prompt_cv_content').innerText = cvData || "[Pega el contenido de tu CV en el paso anterior]";
+            }
+
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.classList.add('hidden');
+            } else {
+                 nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function copyDynamicPrompt() {
+            const buttonElement = event.target;
+            const promptCvText = document.getElementById('prompt_cv_content').innerText;
+            const promptJobText = document.getElementById('prompt_job_content').innerText;
+            
+            // Reconstruct the full prompt text
+            const promptBox = buttonElement.parentElement;
+            let fullText = '';
+            promptBox.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    fullText += node.textContent;
+                } else if (node.tagName === 'P' || node.tagName === 'OL') {
+                    fullText += node.innerText;
+                } else if (node.id === 'prompt_cv_content') {
+                    fullText += `\n\n${promptCvText}\n\n`;
+                } else if (node.id === 'prompt_job_content') {
+                    fullText += `\n\n${promptJobText}\n\n`;
+                }
+            });
+
+            navigator.clipboard.writeText(fullText.replace('Copiar', '').trim()).then(() => {
+                const originalText = buttonElement.innerText;
+                buttonElement.innerText = '¡Copiado!';
+                setTimeout(() => {
+                    buttonElement.innerText = "Copiar";
+                }, 2000);
+            });
+        }
+
+        function openHelpModal(slideIndex) {
+            const content = helpContent[slideIndex];
+            if (content) {
+                modalTitle.innerText = content.title;
+                modalText.innerText = content.text;
+                helpModal.classList.add('active');
+            }
+        }
+
+        function closeHelpModal() {
+            helpModal.classList.remove('active');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+                updateUI();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+                updateUI();
+            }
+        });
+
+        helpBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const slideIndex = parseInt(btn.getAttribute('data-slide'));
+                openHelpModal(slideIndex);
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeHelpModal);
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                closeHelpModal();
+            }
+        });
+
+        // Initial setup
+        showSlide(currentSlide);
+        updateUI();
+    </script>
+</body>
+</html>
+
